@@ -82,7 +82,7 @@ function open_(i){resume=null;set=packs()[i];S=load(set)||fresh();if(!S.chk)S.ch
 function ctx(){return S.retry?S.retry:S}
 function ids(){return S.retry?S.retry.ids:set.ids}
 function expl(q,my){const L='ABCDE';let h='';
- if(q.img){const H=q.en?['Answer','Explanation','Why the other choices are wrong','Key point','Source']:['정답','해설','오답 풀이','한 줄 요약','출처'];
+ if(q.img||(q.en&&q.exp)){const H=q.en?['Answer','Explanation','Why the other choices are wrong','Key point','Source']:['정답','해설','오답 풀이','한 줄 요약','출처'];
   if(q.qk){h+=`<h4>문제 번역</h4><p>${esc(q.qk)}</p>`;
   h+=`<h4>보기 번역</h4><p>${q.ok.map((o,k)=>L[k]+'. '+esc(o)).join('<br>')}</p>`;}
   h+=`<h4>${H[0]}</h4><p><b>${L[q.a]}. ${esc(q.o[q.a])}</b></p>`;
@@ -91,8 +91,9 @@ function expl(q,my){const L='ABCDE';let h='';
   h+=`<h4>${H[2]}</h4><p>${w.map(k=>'<b>'+L[k]+'. '+esc(q.o[k])+'</b> — '+esc(q.why[k])).join('<br>')}</p>`;
   h+=`<h4>${H[3]}</h4><p>${esc(q.one)}</p>`;
   h+=`<h4>${H[4]}</h4><p class="mu">${esc(q.src)}</p>`;
-  const f=q.img.map(m=>`<figure><img class="slide" loading="lazy" decoding="async" src="${m.u}" alt="${esc(m.cap)}"><figcaption>${esc(m.cap)} (tap to enlarge)</figcaption></figure>`).join('');
-  return h+(f?`<div class="slides">${f}</div>`:'')}
+  const f=(q.img||[]).map(m=>`<figure><img class="slide" loading="lazy" decoding="async" src="${m.u}" alt="${esc(m.cap)}"><figcaption>${esc(m.cap)} (tap to enlarge)</figcaption></figure>`).join('');
+  return h+(f?`<div class="slides">${f}</div>`:'')+(q.img?'':slides(q.src))}
+ if(!q.qk&&q.en){h+=`<h4>Answer</h4><p><b>${L[q.a]}. ${esc(q.o[q.a])}</b></p><h4>Explanation</h4>${md(q.e||'')}<h4>Source</h4><p class="mu">${esc(q.src)}</p>`+slides(q.src);return h}
  if(!q.qk){h+=`<h4>정답</h4><p><b>${L[q.a]}. ${esc(q.o[q.a])}</b></p><h4>해설</h4>${md(q.e||'')}<h4>출처</h4><p class="mu">${esc(q.src)}</p>`+slides(q.src);return h}
  h+=`<h4>문제 번역</h4><p>${esc(q.qk)}</p>`;
  h+=`<h4>보기 번역</h4><p>${q.ok.map((o,k)=>L[k]+'. '+esc(o)).join('<br>')}</p>`;
